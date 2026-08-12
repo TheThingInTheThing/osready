@@ -30,6 +30,15 @@ SECRET_PATTERNS = [
         "Hardcoded API/secret key",
         re.compile(r"(?i)(api|secret)_?key\s*=\s*['\"][A-Za-z0-9_\-]{16,}['\"]"),
     ),
+    # Private key boundary markers (PEM / OpenSSH). Unlike the `api_key = ...`
+    # assignment pattern above, these are exact, well-known ASCII markers that appear in
+    # a committed private key and essentially *never* as a normal variable or a word, so
+    # they produce far fewer false positives: a student naming a string `my_key` won't
+    # trip it, but a real `-----BEGIN PRIVATE KEY-----` block will.
+    (
+        "Private key header",
+        re.compile(r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"),
+    ),
 ]
 
 
