@@ -37,6 +37,24 @@ def check_tests_exist(repo_path: str) -> CheckResult:
                 severity="low",
             )
 
+    # A pyproject.toml carries a valid pytest signal only when it actually has a
+    # [tool.pytest.ini_options] table (the modern successor to pytest.ini). A
+    # bare pyproject.toml that merely describes the build is NOT test evidence.
+    pyproject = os.path.join(repo_path, "pyproject.toml")
+    if os.path.isfile(pyproject):
+        try:
+            with open(pyproject, encoding="utf-8") as fh:
+                content = fh.read()
+        except OSError:
+            content = ""
+        if "[tool.pytest.ini_options]" in content:
+            return CheckResult(
+                name="Tests present",
+                passed=True,
+                message="Found pytest config (pyproject.toml [tool.pytest.ini_options]).",
+                severity="low",
+            )
+
     for entry in top_level_entries:
         if entry.startswith("test_") or entry.endswith("_test.py"):
             return CheckResult(
